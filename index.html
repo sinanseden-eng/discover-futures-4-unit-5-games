@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 5: The Curator's Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --museum-navy: #0f172a;
+            --museum-gold: #d4af37;
+            --museum-gold-hover: #b8972e;
+            --museum-stone: #f8fafc;
+            --museum-crimson: #9f1239;
+        }
+        
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--museum-navy);
+            background-image: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+            color: var(--museum-stone);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, .font-display {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+        }
+
+        /* Glassmorphism & Museum Borders */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .gold-border {
+            position: relative;
+        }
+        .gold-border::before {
+            content: '';
+            position: absolute;
+            top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px dashed rgba(212, 175, 55, 0.4);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        /* Custom Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in { animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Interactive Elements */
+        .game-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .game-btn:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 30px -5px rgba(212, 175, 55, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.5); 
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+        .game-btn:active { transform: translateY(1px); }
+
+        .letter-tile {
+            width: 3rem; height: 3rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-family: 'Cinzel', serif; font-weight: 700;
+            border-radius: 0.25rem; user-select: none; text-transform: uppercase;
+        }
+        .letter-tile.empty { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+        .letter-tile.filled { 
+            background: linear-gradient(to bottom right, var(--museum-gold), #b4851e); 
+            color: #000; border: 1px solid #ffe58f; box-shadow: 0 4px 0 #8a6414; 
+        }
+
+        /* Timer Bar */
+        .timer-bar-container { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; margin-bottom: 1rem; }
+        .timer-bar { height: 100%; background: var(--museum-gold); transition: width 1s linear, background-color 0.3s; }
+        .timer-warning { background: #f59e0b; }
+        .timer-danger { background: #ef4444; }
+
+        /* Hide Views */
+        .view { display: none; }
+        .view.active { display: block; }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center justify-center">
+
+    <!-- Ambient Background Effects -->
+    <div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-20" style="background-image: url('https://www.transparenttextures.com/patterns/stardust.png');"></div>
+
+    <div class="w-full max-w-7xl relative z-10">
+        
+        <!-- DASHBOARD VIEW -->
+        <div id="view-dashboard" class="view active animate-pop-in">
+            <div class="text-center mb-12">
+                <span class="border border-yellow-500/50 text-yellow-500 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-[0.2em] shadow-lg bg-yellow-500/10">Unit 5 Edition</span>
+                <h1 class="text-5xl md:text-7xl mt-6 mb-4 text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-500 to-yellow-700 font-display drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">The Curator's Arcade</h1>
+                <p class="text-xl text-slate-400 italic">How do we remember the past?</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Game 1 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('speedrun')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">⏳</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Relic Rush</h2>
+                        <p class="text-slate-300 text-sm mb-6">Speed run! Match the definition to the correct historical or museum vocabulary word.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 2 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('scrambler')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">🏺</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">The Excavation</h2>
+                        <p class="text-slate-300 text-sm mb-6">Hangman style. Guess the artifact or vocabulary word letter by letter to unearth it.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 3 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('sentence')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">⚖️</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Speculation Clash</h2>
+                        <p class="text-slate-300 text-sm mb-6">Team vs Team. Create a sentence using a <strong>Modal of Speculation</strong> + a <strong>Target Word</strong>.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 4 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer lg:col-start-1" onclick="startGame('dictation')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">📜</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Running Dictation</h2>
+                        <p class="text-slate-300 text-sm mb-6">Relay race! Runners memorize a speculative sentence from the board for their writers.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 5 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer lg:col-start-2 lg:col-span-2" onclick="startGame('jeopardy')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">🏛️</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Unit 5 Jeopardy!</h2>
+                        <p class="text-slate-300 text-sm mb-6">The ultimate quiz show review covering reading texts, grammar, vocabulary, and history.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 1. RELIC RUSH (Speed Run) -->
+        <!-- ========================================== -->
+        <div id="view-speedrun" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-2xl font-display text-yellow-400" id="sr-score">Score: 0</div>
+                </div>
+                <div class="timer-bar-container"><div id="sr-timer-bar" class="timer-bar" style="width: 100%;"></div></div>
+                <div class="text-center text-sm font-bold text-slate-400 mb-8 tracking-widest uppercase font-display">Seconds Remaining: <span id="sr-time-text" class="text-white text-lg">60</span></div>
+                <div id="sr-play-area" class="animate-pop-in">
+                    <div class="bg-black/40 border border-yellow-500/20 p-8 rounded-xl mb-8 text-center shadow-inner min-h-[160px] flex flex-col justify-center relative">
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-yellow-600 text-black text-[10px] font-bold uppercase tracking-[0.2em] py-1 px-4 rounded-sm">Definition File</div>
+                        <h3 id="sr-definition" class="text-xl md:text-3xl font-medium text-white leading-tight font-serif italic"></h3>
+                    </div>
+                    <div id="sr-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 2. THE EXCAVATION (Hangman) -->
+        <!-- ========================================== -->
+        <div id="view-scrambler" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="flex items-center gap-6">
+                        <div class="text-xl font-display text-yellow-400" id="sc-score">Score: 0</div>
+                        <div class="text-xl font-display text-slate-400" id="sc-progress">Relic 1 of 5</div>
+                    </div>
+                </div>
+                
+                <div id="sc-play-area" class="animate-pop-in text-center flex flex-col items-center">
+                    <div class="bg-black/40 border border-yellow-500/20 p-6 rounded-xl w-full mb-8 shadow-inner relative mt-4">
+                        <span class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-yellow-600 text-black text-[10px] font-bold uppercase tracking-[0.2em] py-1 px-4 rounded-sm">Clue</span>
+                        <h3 id="sc-definition" class="text-lg md:text-2xl font-medium text-white leading-tight italic font-serif mt-2"></h3>
+                    </div>
+
+                    <!-- Visual: The Shovel / Lives remaining -->
+                    <div class="mb-6 flex flex-col items-center">
+                        <p class="text-xs text-slate-400 uppercase tracking-widest mb-2 font-bold">Excavation Tools Remaining</p>
+                        <div class="flex gap-2" id="sc-lives-display">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="mb-8 w-full"><div id="sc-target-slots" class="flex flex-wrap justify-center gap-2 min-h-[3rem]"></div></div>
+                    
+                    <div class="w-full max-w-2xl bg-black/20 p-4 md:p-6 rounded-xl border border-yellow-500/10 mb-6"><div id="sc-letters-pool" class="flex flex-wrap justify-center content-start"></div></div>
+                    
+                    <div class="flex gap-4 w-full justify-center">
+                        <button onclick="scramblerHint()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 px-6 rounded-lg transition text-sm border border-slate-500 uppercase tracking-wider">💡 Hint (-1 Tool)</button>
+                        <button onclick="scramblerReveal()" class="bg-red-900 hover:bg-red-800 text-white font-bold py-2.5 px-6 rounded-lg transition text-sm border border-red-700 uppercase tracking-wider">👁️ Reveal Relic</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 3. SPECULATION CLASH -->
+        <!-- ========================================== -->
+        <div id="view-sentence" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-xl font-display text-slate-300">Speculation Clash</div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 md:gap-8 mb-10">
+                    <div class="bg-slate-900/80 border border-slate-600 rounded-xl p-4 text-center shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-blue-500"></div>
+                        <h3 class="text-blue-400 font-display text-xl mb-1 mt-2">TEAM A</h3>
+                        <div class="text-5xl font-black text-white mb-4 font-display" id="team1-score">0</div>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="updateTeamScore(1, -5)" class="bg-slate-800 text-white w-10 h-10 rounded border border-slate-600 hover:bg-slate-700 transition font-bold">-</button>
+                            <button onclick="updateTeamScore(1, 10)" class="bg-blue-700 text-white w-10 h-10 rounded border border-blue-500 hover:bg-blue-600 transition font-bold">+</button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-600 rounded-xl p-4 text-center shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-rose-500"></div>
+                        <h3 class="text-rose-400 font-display text-xl mb-1 mt-2">TEAM B</h3>
+                        <div class="text-5xl font-black text-white mb-4 font-display" id="team2-score">0</div>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="updateTeamScore(2, -5)" class="bg-slate-800 text-white w-10 h-10 rounded border border-slate-600 hover:bg-slate-700 transition font-bold">-</button>
+                            <button onclick="updateTeamScore(2, 10)" class="bg-rose-700 text-white w-10 h-10 rounded border border-rose-500 hover:bg-rose-600 transition font-bold">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-black/30 border border-yellow-500/20 rounded-xl p-4 mb-8 text-center max-w-md mx-auto shadow-inner">
+                    <div class="text-5xl font-display text-white mb-3 tracking-widest" id="sn-timer-display">01:00</div>
+                    <div class="flex justify-center items-center gap-4 mb-4">
+                        <button onclick="adjustSnTimer(-10)" class="text-yellow-500 hover:text-yellow-300 text-sm font-bold">-10s</button>
+                        <span class="text-slate-500 text-[10px] uppercase tracking-widest font-bold">Adjust Time</span>
+                        <button onclick="adjustSnTimer(10)" class="text-yellow-500 hover:text-yellow-300 text-sm font-bold">+10s</button>
+                    </div>
+                    <div class="flex justify-center gap-3">
+                        <button onclick="startSnTimer()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold py-2 px-6 rounded uppercase tracking-wider transition">Start</button>
+                        <button onclick="pauseSnTimer()" class="bg-amber-700 hover:bg-amber-600 text-white text-sm font-bold py-2 px-6 rounded uppercase tracking-wider transition">Pause</button>
+                        <button onclick="resetSnTimer()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold py-2 px-6 rounded uppercase tracking-wider transition">Reset</button>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-6">Combine the Grammar & Vocabulary:</p>
+                    
+                    <div id="sn-words-container" class="flex flex-col md:flex-row flex-wrap justify-center gap-6 mb-10 items-center min-h-[4rem]">
+                        <!-- Words injected here -->
+                    </div>
+
+                    <div class="mb-8 max-w-2xl mx-auto">
+                        <button onclick="toggleSentenceExample()" class="text-xs font-bold text-slate-500 hover:text-yellow-500 uppercase tracking-wider transition mb-3">Teacher: Show Example</button>
+                        <div id="sn-example-box" class="hidden bg-black/50 border border-slate-600 p-5 rounded-lg shadow-inner">
+                            <p class="text-yellow-600 font-bold text-[10px] uppercase tracking-widest mb-2">Possible Sentence:</p>
+                            <p id="sn-example-text" class="text-white text-lg font-serif italic"></p>
+                        </div>
+                    </div>
+
+                    <button onclick="nextSentenceWords()" class="bg-gradient-to-r from-yellow-700 to-yellow-600 hover:from-yellow-600 hover:to-yellow-500 text-black font-display font-bold text-xl py-4 px-10 rounded shadow-lg transition-all border border-yellow-400/50">
+                        Draw New Prompt 🎲
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 4. RUNNING DICTATION -->
+        <!-- ========================================== -->
+        <div id="view-dictation" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-5xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-xl font-display text-slate-300">Running Dictation</div>
+                </div>
+                
+                <div class="bg-black/30 border border-yellow-500/20 rounded-xl p-5 mb-8">
+                    <h3 class="text-yellow-500 font-bold uppercase tracking-widest text-xs mb-3">📋 How to Play</h3>
+                    <ul class="text-slate-300 text-sm space-y-2 list-decimal list-inside font-medium font-sans">
+                        <li>Form two teams at the back of the room. Assign a <strong>Runner</strong> and a <strong>Writer</strong>.</li>
+                        <li>The Runner runs to the screen, memorizes the speculative sentence, and runs back.</li>
+                        <li>The Writer writes it down perfectly (spelling matters!).</li>
+                        <li>The first team to bring the 100% correct sentence to the teacher wins the points.</li>
+                    </ul>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 md:gap-8 mb-8">
+                    <div class="bg-slate-900/80 border border-slate-600 rounded-xl p-4 text-center shadow-lg">
+                        <h3 class="text-blue-400 font-display text-xl mb-1 mt-2">TEAM A</h3>
+                        <div class="text-5xl font-black text-white mb-4 font-display" id="dict-team1-score">0</div>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="updateDictScore(1, -10)" class="bg-slate-800 text-white w-10 h-10 rounded border border-slate-600 hover:bg-slate-700 transition font-bold">-</button>
+                            <button onclick="updateDictScore(1, 10)" class="bg-blue-700 text-white w-10 h-10 rounded border border-blue-500 hover:bg-blue-600 transition font-bold">+</button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-600 rounded-xl p-4 text-center shadow-lg">
+                        <h3 class="text-rose-400 font-display text-xl mb-1 mt-2">TEAM B</h3>
+                        <div class="text-5xl font-black text-white mb-4 font-display" id="dict-team2-score">0</div>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="updateDictScore(2, -10)" class="bg-slate-800 text-white w-10 h-10 rounded border border-slate-600 hover:bg-slate-700 transition font-bold">-</button>
+                            <button onclick="updateDictScore(2, 10)" class="bg-rose-700 text-white w-10 h-10 rounded border border-rose-500 hover:bg-rose-600 transition font-bold">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="dict-play-area" class="text-center animate-pop-in">
+                    <div class="bg-black/60 border-2 border-yellow-600/50 p-8 md:p-12 rounded-2xl mb-6 shadow-2xl relative min-h-[200px] flex items-center justify-center">
+                        <h3 id="dict-quote" class="text-3xl md:text-5xl font-medium text-white leading-relaxed font-serif"></h3>
+                    </div>
+                    
+                    <button onclick="nextDictQuote()" class="mt-4 bg-slate-800 hover:bg-slate-700 border border-yellow-500 text-yellow-500 font-display text-lg py-3 px-10 rounded shadow transition-all uppercase tracking-widest">
+                        Project Next Sentence
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 5. UNIT 5 JEOPARDY! -->
+        <!-- ========================================== -->
+        <div id="view-jeopardy" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-8 relative max-w-6xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-3xl font-display text-white">Unit 5 Review</div>
+                    <div class="flex gap-6">
+                        <div class="text-xl font-bold text-blue-400 font-display">Team A: <span id="jeop-score-a" class="text-white">0</span></div>
+                        <div class="text-xl font-bold text-rose-400 font-display">Team B: <span id="jeop-score-b" class="text-white">0</span></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 p-2 rounded-xl border-2 border-slate-700 shadow-2xl overflow-x-auto">
+                    <div id="jeopardy-board" class="min-w-[800px] grid grid-cols-4 gap-2">
+                        <!-- Headers & Cells injected by JS -->
+                    </div>
+                </div>
+
+                <div id="jeop-modal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+                    <div class="bg-slate-900 p-10 rounded-2xl border-2 border-yellow-600 max-w-3xl w-full text-center relative shadow-2xl">
+                        <h3 id="jeop-cat-val" class="text-yellow-500 font-display text-2xl mb-8 uppercase tracking-widest"></h3>
+                        <p id="jeop-q-text" class="text-white text-3xl md:text-4xl font-serif mb-10 leading-relaxed"></p>
+                        
+                        <div id="jeop-answer-area" class="hidden">
+                            <p class="text-emerald-500 text-sm font-bold uppercase tracking-widest mb-2">Correct Answer:</p>
+                            <p id="jeop-a-text" class="text-white text-2xl mb-10 font-medium"></p>
+                            
+                            <p class="text-slate-400 text-xs font-bold uppercase mb-4 tracking-widest">Award Points To:</p>
+                            <div class="flex justify-center gap-4">
+                                <button onclick="awardJeopardy(1)" class="bg-blue-800 hover:bg-blue-700 border border-blue-500 text-white font-bold py-3 px-8 rounded transition text-lg">Team A</button>
+                                <button onclick="awardJeopardy(2)" class="bg-rose-800 hover:bg-rose-700 border border-rose-500 text-white font-bold py-3 px-8 rounded transition text-lg">Team B</button>
+                                <button onclick="awardJeopardy(0)" class="bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-bold py-3 px-8 rounded transition text-lg">Nobody</button>
+                            </div>
+                        </div>
+
+                        <button id="jeop-reveal-btn" onclick="document.getElementById('jeop-answer-area').classList.remove('hidden'); this.classList.add('hidden');" class="bg-yellow-700 hover:bg-yellow-600 text-white font-bold py-3 px-10 rounded transition text-xl shadow-lg w-full max-w-sm mx-auto font-display tracking-widest">Reveal Answer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS VIEW -->
+        <div id="view-results" class="view text-center">
+            <div class="glass gold-border rounded-3xl p-10 max-w-lg mx-auto animate-pop-in">
+                <div class="text-7xl mb-6">🏆</div>
+                <h2 class="text-4xl font-display text-yellow-400 mb-2">Exhibition Complete!</h2>
+                <p id="results-message" class="text-lg text-slate-300 mb-8 font-serif"></p>
+                
+                <div class="bg-black/40 rounded-xl p-6 mb-8 border border-yellow-500/20">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-2">Final Score</span>
+                    <span id="results-score" class="text-5xl font-display text-white">0</span>
+                </div>
+                <button onclick="showView('dashboard')" class="w-full bg-slate-800 hover:bg-slate-700 border border-yellow-500/50 text-yellow-500 font-bold py-4 rounded text-lg transition-all tracking-widest uppercase font-display">Back to Arcade</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // ==========================================
+        // UNIT 5 DATA BANKS
+        // ==========================================
+        
+        // 1. Vocabulary (Museums, Mistakes, Archaeology)
+        const vocabData = [
+            { word: "artifact", def: "An object made by a human being, typically of cultural or historical interest." },
+            { word: "excavation", def: "The action of digging up an archaeological site." },
+            { word: "preservation", def: "Maintaining something in its original or existing state." },
+            { word: "repatriate", def: "To send someone or something back to their own country." },
+            { word: "heritage", def: "Property, traditions, or culture passed down from previous generations." },
+            { word: "legacy", def: "Something left behind or handed down by a predecessor." },
+            { word: "acquisition", def: "An asset or object bought or obtained, typically by a museum." },
+            { word: "loot", def: "Goods, especially private property, taken violently from an enemy in war." },
+            { word: "civilization", def: "The society, culture, and way of life of a particular area." },
+            { word: "consequences", def: "A result or effect of an action or condition." },
+            { word: "defensive", def: "To become angry or anxious when criticized." },
+            { word: "admit", def: "To confess to be true or to be the case, typically with reluctance." },
+            { word: "blame", def: "To assign responsibility for a fault or wrong to someone else." },
+            { word: "exhibit", def: "A public display of works of art or items of interest in a gallery." },
+            { word: "inspection", def: "Careful examination or scrutiny of an object." },
+            { word: "permission", def: "Officially allowing someone to do a particular thing." }
+        ];
+
+        // 2. Grammar & Vocab Combos (Speculation Clash)
+        const sentenceGroups = [
+            { grammar: "Must have", vocab: "Loot", example: "The invading army must have looted the temple during the night." },
+            { grammar: "Might be", vocab: "Artifact", example: "That strange piece of metal might be an ancient artifact." },
+            { grammar: "Can't have", vocab: "Permission", example: "Lord Elgin can't have had clear permission to take the marbles." },
+            { grammar: "Will probably", vocab: "Repatriate", example: "The museum will probably repatriate the statues next year." },
+            { grammar: "Could have", vocab: "Civilization", example: "A great civilization could have lived in this desert thousands of years ago." },
+            { grammar: "Must be", vocab: "Defensive", example: "He must be getting defensive because he knows he made a mistake." },
+            { grammar: "Might have", vocab: "Consequences", example: "Their actions might have had terrible consequences for the ecosystem." },
+            { grammar: "Can't be", vocab: "Blame", example: "It can't be my blame; I wasn't even there!" }
+        ];
+
+        // 3. Running Dictation Sentences (Modals + Unit 5 Context)
+        const dictationData = [
+            "The archaeologists must have been thrilled when they discovered the hidden tomb.",
+            "These ancient bronze coins might have been used to trade for silk and spices.",
+            "The universal museum will probably repatriate the stolen artifacts to their home country.",
+            "He can't have built this structure alone; it must have required thousands of workers.",
+            "If we don't preserve our cultural heritage, future generations might forget our history.",
+            "They might be getting defensive because they don't want to admit their mistake.",
+            "The original owners could have used this strange object to measure the stars."
+        ];
+
+        // 4. Jeopardy Categories (Unit 5 Topics)
+        const jeopardyCategories = [
+            {
+                name: "Vocab",
+                questions: [
+                    { q: "To send an object or a person back to their home country.", a: "What is 'repatriate'?" },
+                    { q: "Goods or property taken by force, usually during a war.", a: "What is 'loot'?" },
+                    { q: "To confess that something is true, often reluctantly.", a: "What is to 'admit'?" },
+                    { q: "Property or traditions passed down from previous generations.", a: "What is 'heritage'?" }
+                ]
+            },
+            {
+                name: "Grammar",
+                questions: [
+                    { q: "Which modal phrase shows 100% certainty that something happened in the past?", a: "Must have + past participle" },
+                    { q: "Fill the blank: I'm not sure, but it _____ be a Roman coin.", a: "Might / Could / May" },
+                    { q: "What is the negative equivalent of 'must have been' for past certainty?", a: "Can't have been (or Couldn't have been)" },
+                    { q: "Correct the error: 'They must had left the artifacts here.'", a: "They must HAVE left the artifacts here." }
+                ]
+            },
+            {
+                name: "History texts",
+                questions: [
+                    { q: "Why did Emperor Qin bury 8,000 stone soldiers with him?", a: "To protect him in the afterlife (Terracotta Army)." },
+                    { q: "What controversial artifacts were taken from Greece and are now in the British Museum?", a: "The Elgin Marbles (Parthenon Sculptures)." },
+                    { q: "What is the main argument used by 'universal museums' to keep foreign artifacts?", a: "That they belong to 'global culture' and more people can see them there." },
+                    { q: "What artifact is famous for having the same text written in three different languages?", a: "The Rosetta Stone." }
+                ]
+            },
+            {
+                name: "Time Capsules",
+                questions: [
+                    { q: "What is the main purpose of burying a time capsule?", a: "To communicate with people in the future and show them our culture." },
+                    { q: "What is a common problem when people open old time capsules?", a: "The items inside are destroyed by water or mold." },
+                    { q: "If you bury a laptop today, why might people in 3000 CE not understand it?", a: "They won't have the technology to charge it or read the files." },
+                    { q: "True or False: The 'Grammar of Guessing' is highly useful when analyzing items found in a time capsule.", a: "True! (We have to speculate what they were used for)." }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // GLOBAL STATE & UTILS
+        // ==========================================
+        let currentGame = '';
+        let score = 0;
+        let globalTimerInterval;
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId]; array[curId] = array[randId]; array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            clearInterval(globalTimerInterval); // Clear any running timers
+        }
+
+        function startGame(type) {
+            currentGame = type;
+            score = 0;
+            if (type === 'speedrun') initSpeedRun();
+            if (type === 'scrambler') initHangman();
+            if (type === 'sentence') initSentenceGame();
+            if (type === 'dictation') initDictationGame();
+            if (type === 'jeopardy') initJeopardy();
+        }
+
+        function endGame(message) {
+            clearInterval(globalTimerInterval);
+            document.getElementById('results-message').textContent = message;
+            document.getElementById('results-score').textContent = score;
+            showView('results');
+        }
+
+        // ==========================================
+        // GAME 1: RELIC RUSH (Speed Run)
+        // ==========================================
+        let srTimeLeft = 60, srCurrentWord = null, srDeck = [];
+        function initSpeedRun() {
+            srTimeLeft = 60; score = 0; srDeck = shuffleArray([...vocabData]);
+            updateSrUI(); showView('speedrun'); nextSrQuestion();
+            globalTimerInterval = setInterval(() => {
+                srTimeLeft--; updateSrUI();
+                if (srTimeLeft <= 0) endGame("Time's up! The vault has closed.");
+            }, 1000);
+        }
+        function updateSrUI() {
+            document.getElementById('sr-score').textContent = `Score: ${score}`;
+            document.getElementById('sr-time-text').textContent = srTimeLeft;
+            const bar = document.getElementById('sr-timer-bar');
+            bar.style.width = `${(srTimeLeft / 60) * 100}%`;
+            bar.className = 'timer-bar ' + (srTimeLeft <= 10 ? 'timer-danger' : srTimeLeft <= 20 ? 'timer-warning' : '');
+        }
+        function nextSrQuestion() {
+            const playArea = document.getElementById('sr-play-area');
+            playArea.classList.remove('animate-pop-in'); void playArea.offsetWidth; playArea.classList.add('animate-pop-in');
+            if (srDeck.length === 0) srDeck = shuffleArray([...vocabData]);
+            srCurrentWord = srDeck.pop();
+            
+            const availableWrong = shuffleArray(vocabData.filter(v => v.word !== srCurrentWord.word));
+            const uniqueWrong = []; const seen = new Set([srCurrentWord.word]);
+            for(let w of availableWrong) { if(!seen.has(w.word)) { uniqueWrong.push(w); seen.add(w.word); } if(uniqueWrong.length>=3) break; }
+            const options = shuffleArray([srCurrentWord, ...uniqueWrong]);
+
+            document.getElementById('sr-definition').textContent = `"${srCurrentWord.def}"`;
+            const container = document.getElementById('sr-options'); container.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "bg-slate-800 text-slate-200 border border-slate-600 font-bold py-4 px-6 rounded shadow hover:bg-slate-700 hover:text-white transition-all capitalize font-display tracking-widest";
+                btn.textContent = opt.word;
+                btn.onclick = () => {
+                    if(opt.word === srCurrentWord.word) {
+                        score+=10; srTimeLeft = Math.min(60, srTimeLeft+2);
+                        btn.className = "bg-emerald-700 text-white font-bold py-4 px-6 rounded shadow capitalize font-display tracking-widest border border-emerald-500";
+                        updateSrUI(); setTimeout(nextSrQuestion, 400);
+                    } else {
+                        score = Math.max(0, score-5); srTimeLeft = Math.max(0, srTimeLeft-3);
+                        btn.className = "bg-red-800 text-white font-bold py-4 px-6 rounded shadow capitalize animate-shake opacity-50 cursor-not-allowed font-display tracking-widest border border-red-600";
+                        btn.disabled = true; updateSrUI();
+                        if(srTimeLeft<=0) endGame("Time's up! The vault has closed.");
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // GAME 2: THE EXCAVATION (Hangman)
+        // ==========================================
+        let scWords = [], scCurrentIndex = 0, scTargetWord = '', scGuessedLetters = new Set(), scLives = 6;
+        const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+        
+        function initHangman() {
+            score = 0; scCurrentIndex = 0;
+            const uniqueSet = []; const seen = new Set();
+            for(let item of shuffleArray([...vocabData])) { if(!seen.has(item.word)){ seen.add(item.word); uniqueSet.push(item); } if(uniqueSet.length>=5) break; }
+            scWords = uniqueSet;
+            showView('scrambler'); loadHangmanLevel();
+        }
+        function loadHangmanLevel() {
+            if (scCurrentIndex >= scWords.length) { score += 100; endGame("Excavation Complete! All relics found."); return; }
+            document.getElementById('sc-progress').textContent = `Relic ${scCurrentIndex + 1} of 5`;
+            document.getElementById('sc-score').textContent = `Score: ${score}`;
+            const obj = scWords[scCurrentIndex]; scTargetWord = obj.word.toUpperCase(); scGuessedLetters.clear(); scLives = 6;
+            document.getElementById('sc-definition').textContent = `"${obj.def}"`;
+            document.getElementById('sc-play-area').classList.remove('animate-pop-in'); void document.getElementById('sc-play-area').offsetWidth; document.getElementById('sc-play-area').classList.add('animate-pop-in');
+            renderHangmanUI();
+        }
+        function renderHangmanUI() {
+            document.getElementById('sc-score').textContent = `Score: ${score}`;
+            
+            // Lives Display (Tools)
+            const livesDiv = document.getElementById('sc-lives-display');
+            livesDiv.innerHTML = '';
+            for(let i=0; i<6; i++) {
+                livesDiv.innerHTML += `<span class="text-2xl ${i < scLives ? '' : 'opacity-20 grayscale'}">⛏️</span>`;
+            }
+
+            // Render Slots
+            const slotsContainer = document.getElementById('sc-target-slots'); slotsContainer.innerHTML = '';
+            let allRevealed = true;
+            for (let char of scTargetWord) {
+                const slot = document.createElement('div');
+                if (char === ' ' || char === '-') { slot.className = "letter-tile empty border-none bg-transparent"; slot.textContent = char; }
+                else if (scGuessedLetters.has(char)) { slot.className = "letter-tile filled"; slot.textContent = char; }
+                else { slot.className = "letter-tile empty"; slot.textContent = ''; allRevealed = false; }
+                slotsContainer.appendChild(slot);
+            }
+            
+            // Render Keyboard
+            const poolContainer = document.getElementById('sc-letters-pool'); poolContainer.innerHTML = '';
+            ALPHABET.forEach(l => {
+                const btn = document.createElement('button');
+                const isGuessed = scGuessedLetters.has(l);
+                btn.className = `w-10 h-12 m-1 font-bold rounded text-lg transition-all font-display ${isGuessed ? (scTargetWord.includes(l)?'bg-emerald-700 text-white opacity-50 cursor-not-allowed border border-emerald-500':'bg-red-800 text-white opacity-50 cursor-not-allowed border border-red-600') : 'bg-slate-700 text-yellow-500 hover:bg-slate-600 active:scale-95 border border-slate-500'}`;
+                btn.textContent = l; btn.disabled = isGuessed || scLives<=0 || allRevealed;
+                if(!btn.disabled) btn.onclick = () => { 
+                    scGuessedLetters.add(l); 
+                    if(!scTargetWord.includes(l)){ 
+                        scLives--; score=Math.max(0,score-5); 
+                        document.getElementById('sc-play-area').classList.add('animate-shake'); 
+                        setTimeout(()=>document.getElementById('sc-play-area').classList.remove('animate-shake'),400); 
+                    } else { score+=10; } 
+                    renderHangmanUI(); 
+                };
+                poolContainer.appendChild(btn);
+            });
+            
+            if (allRevealed) {
+                score += 50; 
+                Array.from(slotsContainer.children).forEach(s => { if(s.classList.contains('filled')) { s.style.background="linear-gradient(to bottom right, #047857, #15803d)"; s.style.borderColor="#6ee7b7"; s.style.color="#fff"; }});
+                setTimeout(()=>{scCurrentIndex++; loadHangmanLevel();}, 1200);
+            } else if (scLives <= 0) {
+                slotsContainer.innerHTML = '';
+                for (let char of scTargetWord) { const slot = document.createElement('div'); slot.className = "letter-tile filled"; slot.style.background="linear-gradient(to bottom right, #9f1239, #be123c)"; slot.style.borderColor="#fca5a5"; slot.style.color="#fff"; slot.textContent = char; slotsContainer.appendChild(slot); }
+                setTimeout(()=>{scCurrentIndex++; loadHangmanLevel();}, 2000);
+            }
+        }
+        function scramblerHint() {
+            const unrevealed = scTargetWord.split('').filter(char => char !== ' ' && char !== '-' && !scGuessedLetters.has(char));
+            if (unrevealed.length > 0 && scLives > 1) {
+                scGuessedLetters.add(unrevealed[Math.floor(Math.random() * unrevealed.length)]);
+                scLives--; score = Math.max(0, score - 10);
+                document.getElementById('sc-play-area').classList.add('animate-shake'); setTimeout(() => document.getElementById('sc-play-area').classList.remove('animate-shake'), 400);
+                renderHangmanUI();
+            } else if (scLives <= 1) { alert("You don't have enough tools to ask for a hint!"); }
+        }
+        function scramblerReveal() { scTargetWord.split('').forEach(c => scGuessedLetters.add(c)); score = Math.max(0, score - 25); renderHangmanUI(); }
+
+        // ==========================================
+        // GAME 3: SPECULATION CLASH
+        // ==========================================
+        let team1Score = 0, team2Score = 0, snTimeLeft = 60, snInitial = 60, snIsRunning = false;
+        function initSentenceGame() { team1Score=0; team2Score=0; updateScoreboard(); resetSnTimer(); showView('sentence'); nextSentenceWords(); }
+        function updateTeamScore(team, amt) { team===1 ? team1Score=Math.max(0,team1Score+amt) : team2Score=Math.max(0,team2Score+amt); updateScoreboard(); }
+        function updateScoreboard() { document.getElementById('team1-score').innerText = team1Score; document.getElementById('team2-score').innerText = team2Score; }
+        function nextSentenceWords() {
+            const group = sentenceGroups[Math.floor(Math.random()*sentenceGroups.length)];
+            const container = document.getElementById('sn-words-container'); container.innerHTML = '';
+            
+            // Render Grammar Target
+            container.innerHTML += `
+                <div class="bg-gradient-to-br from-indigo-700 to-indigo-900 border border-indigo-400 text-white px-6 py-4 rounded-xl shadow-xl transform transition hover:scale-105 cursor-default text-center min-w-[200px]">
+                    <span class="text-[10px] uppercase tracking-widest text-indigo-300 block mb-1">Grammar Target</span>
+                    <span class="text-2xl font-black tracking-widest uppercase font-display">${group.grammar}</span>
+                </div>
+                <div class="text-3xl text-slate-500 font-black">+</div>
+                <div class="bg-gradient-to-br from-amber-600 to-amber-800 border border-amber-400 text-white px-6 py-4 rounded-xl shadow-xl transform transition hover:scale-105 cursor-default text-center min-w-[200px]">
+                    <span class="text-[10px] uppercase tracking-widest text-amber-300 block mb-1">Vocab Target</span>
+                    <span class="text-2xl font-black tracking-widest uppercase font-display">${group.vocab}</span>
+                </div>
+            `;
+            document.getElementById('sn-example-box').classList.add('hidden'); document.getElementById('sn-example-text').textContent = `"${group.example}"`;
+        }
+        function toggleSentenceExample() { document.getElementById('sn-example-box').classList.toggle('hidden'); }
+        function updateSnTimerDisplay() {
+            const d = document.getElementById('sn-timer-display');
+            d.innerText = `${Math.floor(snTimeLeft/60).toString().padStart(2,'0')}:${(snTimeLeft%60).toString().padStart(2,'0')}`;
+            if(snTimeLeft<=10 && snTimeLeft>0) { d.classList.add('text-red-500'); d.classList.remove('text-white'); } else { d.classList.remove('text-red-500'); d.classList.add('text-white'); }
+        }
+        function adjustSnTimer(amt) { if(!snIsRunning) { snInitial=Math.max(10,snInitial+amt); snTimeLeft=snInitial; updateSnTimerDisplay(); } }
+        function startSnTimer() { if(!snIsRunning && snTimeLeft>0) { snIsRunning=true; globalTimerInterval=setInterval(()=>{ snTimeLeft--; updateSnTimerDisplay(); if(snTimeLeft<=0) { clearInterval(globalTimerInterval); snIsRunning=false; const d=document.getElementById('sn-timer-display'); d.innerText="TIME'S UP!"; d.classList.add('text-red-500','animate-shake'); setTimeout(()=>d.classList.remove('animate-shake'),500); }}, 1000); } }
+        function pauseSnTimer() { snIsRunning=false; clearInterval(globalTimerInterval); }
+        function resetSnTimer() { snIsRunning=false; clearInterval(globalTimerInterval); snTimeLeft=snInitial; const d=document.getElementById('sn-timer-display'); d.classList.remove('animate-shake','text-red-500'); d.classList.add('text-white'); updateSnTimerDisplay(); }
+
+        // ==========================================
+        // GAME 4: RUNNING DICTATION
+        // ==========================================
+        let dictTeam1Score = 0, dictTeam2Score = 0, dictDeck = [];
+        function initDictationGame() { dictTeam1Score=0; dictTeam2Score=0; updateDictScoreboard(); dictDeck = shuffleArray([...dictationData]); showView('dictation'); nextDictQuote(); }
+        function updateDictScore(team, amt) { team===1 ? dictTeam1Score=Math.max(0,dictTeam1Score+amt) : dictTeam2Score=Math.max(0,dictTeam2Score+amt); updateDictScoreboard(); }
+        function updateDictScoreboard() { document.getElementById('dict-team1-score').innerText = dictTeam1Score; document.getElementById('dict-team2-score').innerText = dictTeam2Score; }
+        function nextDictQuote() {
+            const area = document.getElementById('dict-play-area');
+            area.classList.remove('animate-pop-in'); void area.offsetWidth; area.classList.add('animate-pop-in');
+            if (dictDeck.length === 0) dictDeck = shuffleArray([...dictationData]);
+            document.getElementById('dict-quote').textContent = `"${dictDeck.pop()}"`;
+        }
+
+        // ==========================================
+        // GAME 5: UNIT 5 JEOPARDY!
+        // ==========================================
+        let jeopScoreA = 0, jeopScoreB = 0, currentJeopValue = 0, currentJeopCell = null;
+        function initJeopardy() {
+            jeopScoreA = 0; jeopScoreB = 0; document.getElementById('jeop-score-a').textContent = 0; document.getElementById('jeop-score-b').textContent = 0;
+            const board = document.getElementById('jeopardy-board'); board.innerHTML = '';
+            
+            // Headers
+            jeopardyCategories.forEach(cat => {
+                board.innerHTML += `<div class="bg-slate-800 text-yellow-500 font-display text-lg text-center py-4 px-2 uppercase shadow-inner border-b-4 border-slate-900 leading-tight flex items-center justify-center h-20 tracking-wider">${cat.name}</div>`;
+            });
+            // 4 Rows
+            for(let row=0; row<4; row++) {
+                jeopardyCategories.forEach((cat) => {
+                    const val = (row+1)*100;
+                    const cell = document.createElement('div');
+                    cell.className = "bg-slate-700 hover:bg-slate-600 text-yellow-300 font-display text-4xl text-center py-6 cursor-pointer border-b-4 border-slate-800 transition active:translate-y-1 active:border-b-0";
+                    cell.textContent = val;
+                    cell.onclick = () => openJeopardyQ(cat.name, cat.questions[row], val, cell);
+                    board.appendChild(cell);
+                });
+            }
+            showView('jeopardy');
+        }
+        function openJeopardyQ(catName, qObj, val, cellElement) {
+            if(cellElement.classList.contains('opacity-0')) return; // Already answered
+            currentJeopValue = val; currentJeopCell = cellElement;
+            document.getElementById('jeop-cat-val').textContent = `${catName} for ${val}`;
+            document.getElementById('jeop-q-text').textContent = qObj.q;
+            document.getElementById('jeop-a-text').textContent = qObj.a;
+            document.getElementById('jeop-answer-area').classList.add('hidden');
+            document.getElementById('jeop-reveal-btn').classList.remove('hidden');
+            document.getElementById('jeop-modal').classList.remove('hidden');
+        }
+        function awardJeopardy(team) {
+            if(team===1) { jeopScoreA += currentJeopValue; document.getElementById('jeop-score-a').textContent = jeopScoreA; }
+            if(team===2) { jeopScoreB += currentJeopValue; document.getElementById('jeop-score-b').textContent = jeopScoreB; }
+            currentJeopCell.classList.add('opacity-0', 'cursor-default'); currentJeopCell.classList.remove('hover:bg-slate-600', 'active:translate-y-1');
+            document.getElementById('jeop-modal').classList.add('hidden');
+            
+            // Check win condition
+            const allCells = document.getElementById('jeopardy-board').children;
+            let finished = true;
+            for(let i=4; i<allCells.length; i++) { if(!allCells[i].classList.contains('opacity-0')) finished = false; }
+            if(finished) { score = Math.max(jeopScoreA, jeopScoreB); setTimeout(()=>endGame(`Exhibition Closed! Team A: ${jeopScoreA} | Team B: ${jeopScoreB}`), 1000); }
+        }
+
+    </script>
+</body>
+</html>
