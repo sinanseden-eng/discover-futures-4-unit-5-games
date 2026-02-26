@@ -63,6 +63,12 @@
             100% { transform: scale(1); opacity: 1; }
         }
         .animate-pop-in { animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        .animate-pulse-fast { animation: pulse-fast 0.8s infinite; }
 
         /* Interactive Elements */
         .game-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -84,6 +90,12 @@
             background: linear-gradient(to bottom right, var(--museum-gold), #b4851e); 
             color: #000; border: 1px solid #ffe58f; box-shadow: 0 4px 0 #8a6414; 
         }
+
+        /* 3D Flip Cards (The Restoration) */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
 
         /* Timer Bar */
         .timer-bar-container { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; margin-bottom: 1rem; }
@@ -133,17 +145,57 @@
                 </div>
 
                 <!-- Game 3 -->
-                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('sentence')">
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('restoration')">
                     <div>
-                        <div class="text-5xl mb-4 drop-shadow-md">⚖️</div>
-                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Speculation Clash</h2>
-                        <p class="text-slate-300 text-sm mb-6">Team vs Team. Create a sentence using a <strong>Modal of Speculation</strong> + a <strong>Target Word</strong>.</p>
+                        <div class="text-5xl mb-4 drop-shadow-md">🧩</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">The Restoration</h2>
+                        <p class="text-slate-300 text-sm mb-6">Memory match! Pair the <strong>verb</strong> forms with their correct <strong>noun</strong> forms.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+                
+                <!-- Game 4 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('vaultcracker')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">🔐</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Vault Cracker</h2>
+                        <p class="text-slate-300 text-sm mb-6">Grammar logic! Use <strong>Modals of Speculation</strong> to crack the vault codes safely.</p>
                     </div>
                     <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
                 </div>
 
-                <!-- Game 4 -->
-                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer lg:col-start-1" onclick="startGame('dictation')">
+                <!-- Game 5 (NEW: Defuse the Vault) -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('defuse')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">💣</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Defuse the Vault</h2>
+                        <p class="text-slate-300 text-sm mb-6">High-pressure grammar! Cut the correct wire before the ancient trap triggers.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 6 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('sentence')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">⚖️</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Speculation Clash</h2>
+                        <p class="text-slate-300 text-sm mb-6">Team vs Team. Create a sentence using a <strong>Modal</strong> + a <strong>Target Word</strong>.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 7 (NEW: Roleplay) -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('roleplay')">
+                    <div>
+                        <div class="text-5xl mb-4 drop-shadow-md">🏛️</div>
+                        <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Artifact Tribunal</h2>
+                        <p class="text-slate-300 text-sm mb-6">Speaking roleplay! Debate who truly owns the past in the Repatriation Court.</p>
+                    </div>
+                    <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
+                </div>
+
+                <!-- Game 8 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('dictation')">
                     <div>
                         <div class="text-5xl mb-4 drop-shadow-md">📜</div>
                         <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Running Dictation</h2>
@@ -152,10 +204,10 @@
                     <button class="w-full bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/30 font-bold py-3 rounded text-lg transition-all tracking-wider font-display">Enter Vault</button>
                 </div>
 
-                <!-- Game 5 -->
-                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer lg:col-start-2 lg:col-span-2" onclick="startGame('jeopardy')">
+                <!-- Game 9 -->
+                <div class="glass gold-border rounded-xl p-8 text-center flex flex-col justify-between game-btn cursor-pointer" onclick="startGame('jeopardy')">
                     <div>
-                        <div class="text-5xl mb-4 drop-shadow-md">🏛️</div>
+                        <div class="text-5xl mb-4 drop-shadow-md">🏆</div>
                         <h2 class="text-2xl text-yellow-400 mb-2 font-display font-bold">Unit 5 Jeopardy!</h2>
                         <p class="text-slate-300 text-sm mb-6">The ultimate quiz show review covering reading texts, grammar, vocabulary, and history.</p>
                     </div>
@@ -204,12 +256,9 @@
                         <h3 id="sc-definition" class="text-lg md:text-2xl font-medium text-white leading-tight italic font-serif mt-2"></h3>
                     </div>
 
-                    <!-- Visual: The Shovel / Lives remaining -->
                     <div class="mb-6 flex flex-col items-center">
                         <p class="text-xs text-slate-400 uppercase tracking-widest mb-2 font-bold">Excavation Tools Remaining</p>
-                        <div class="flex gap-2" id="sc-lives-display">
-                            <!-- Populated by JS -->
-                        </div>
+                        <div class="flex gap-2" id="sc-lives-display"></div>
                     </div>
 
                     <div class="mb-8 w-full"><div id="sc-target-slots" class="flex flex-wrap justify-center gap-2 min-h-[3rem]"></div></div>
@@ -225,7 +274,87 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- VIEW: 3. SPECULATION CLASH -->
+        <!-- VIEW: 3. THE RESTORATION (Memory Match) -->
+        <!-- ========================================== -->
+        <div id="view-restoration" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-5xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-2xl font-display text-emerald-400" id="res-score">Matches: 0 / 8</div>
+                </div>
+                <div class="text-center mb-8">
+                    <p class="text-slate-300 text-lg">Restore the fragments! Match the <strong class="text-yellow-400">Verb</strong> to its correct <strong class="text-yellow-400">Noun</strong> form.</p>
+                </div>
+                <div id="res-grid" class="grid grid-cols-4 md:grid-cols-4 gap-3 md:gap-4 animate-pop-in max-w-4xl mx-auto">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 4. VAULT CRACKER (Grammar Quiz) -->
+        <!-- ========================================== -->
+        <div id="view-vaultcracker" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-3xl mx-auto text-center">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-xl font-display text-yellow-400" id="vc-stage">Vault 1 of 5</div>
+                </div>
+
+                <div id="vc-container" class="relative bg-slate-900 border-8 border-slate-700 p-8 rounded-full shadow-[0_0_50px_rgba(0,0,0,0.8)] mb-8 max-w-lg mx-auto aspect-square flex flex-col justify-center items-center">
+                    
+                    <div class="absolute inset-4 rounded-full border-4 border-dashed border-slate-600 opacity-50 animate-[spin_60s_linear_infinite]"></div>
+
+                    <div class="bg-black border-2 border-slate-600 p-3 rounded-xl mb-4 flex justify-center items-center relative z-10 w-32">
+                        <span id="vc-timer" class="text-5xl font-mono text-red-500 tracking-widest animate-pulse-fast">15</span>
+                    </div>
+
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-600 mb-6 min-h-[100px] flex items-center justify-center relative z-10 w-full max-w-[80%]">
+                        <p id="vc-question" class="text-lg font-medium text-white font-serif italic"></p>
+                    </div>
+
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-3 relative z-10">Select the correct code:</p>
+                    <div id="vc-options" class="flex flex-col gap-3 relative z-10 w-full max-w-[80%]">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 5. DEFUSE THE VAULT (New Bomb Game) -->
+        <!-- ========================================== -->
+        <div id="view-defuse" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-3xl mx-auto text-center">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-xl font-display text-red-500" id="bomb-stage">Trap 1 of 5</div>
+                </div>
+
+                <div id="bomb-container" class="relative bg-slate-800 border-4 border-slate-600 p-8 rounded-3xl shadow-2xl mb-8 max-w-lg mx-auto">
+                    <!-- Bomb visual header -->
+                    <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 w-16 h-8 bg-slate-500 rounded-t-lg border-2 border-b-0 border-slate-400 flex items-center justify-center">
+                        <div class="w-10 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                    </div>
+                    
+                    <div class="bg-black border-4 border-slate-700 p-4 rounded-xl mb-6 flex justify-center items-center shadow-inner">
+                        <span id="bomb-timer" class="text-6xl font-mono font-bold text-red-500 tracking-widest animate-pulse-fast drop-shadow-[0_0_10px_rgba(239,68,68,0.8)]">60.0</span>
+                    </div>
+
+                    <div class="bg-black/40 p-5 rounded-xl border border-yellow-500/30 mb-8 min-h-[120px] flex items-center justify-center shadow-inner">
+                        <p id="bomb-question" class="text-xl font-medium text-white font-serif leading-relaxed"></p>
+                    </div>
+
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-4">Cut the correct wire to defuse:</p>
+                    <div id="bomb-wires" class="flex flex-col gap-4">
+                        <!-- Wires injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 6. SPECULATION CLASH -->
         <!-- ========================================== -->
         <div id="view-sentence" class="view">
             <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-4xl mx-auto">
@@ -271,11 +400,7 @@
 
                 <div class="text-center">
                     <p class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-6">Combine the Grammar & Vocabulary:</p>
-                    
-                    <div id="sn-words-container" class="flex flex-col md:flex-row flex-wrap justify-center gap-6 mb-10 items-center min-h-[4rem]">
-                        <!-- Words injected here -->
-                    </div>
-
+                    <div id="sn-words-container" class="flex flex-col md:flex-row flex-wrap justify-center gap-6 mb-10 items-center min-h-[4rem]"></div>
                     <div class="mb-8 max-w-2xl mx-auto">
                         <button onclick="toggleSentenceExample()" class="text-xs font-bold text-slate-500 hover:text-yellow-500 uppercase tracking-wider transition mb-3">Teacher: Show Example</button>
                         <div id="sn-example-box" class="hidden bg-black/50 border border-slate-600 p-5 rounded-lg shadow-inner">
@@ -283,16 +408,86 @@
                             <p id="sn-example-text" class="text-white text-lg font-serif italic"></p>
                         </div>
                     </div>
-
-                    <button onclick="nextSentenceWords()" class="bg-gradient-to-r from-yellow-700 to-yellow-600 hover:from-yellow-600 hover:to-yellow-500 text-black font-display font-bold text-xl py-4 px-10 rounded shadow-lg transition-all border border-yellow-400/50">
-                        Draw New Prompt 🎲
-                    </button>
+                    <button onclick="nextSentenceWords()" class="bg-gradient-to-r from-yellow-700 to-yellow-600 hover:from-yellow-600 hover:to-yellow-500 text-black font-display font-bold text-xl py-4 px-10 rounded shadow-lg transition-all border border-yellow-400/50">Draw New Prompt 🎲</button>
                 </div>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- VIEW: 4. RUNNING DICTATION -->
+        <!-- VIEW: 7. THE ARTIFACT TRIBUNAL (Roleplay) -->
+        <!-- ========================================== -->
+        <div id="view-roleplay" class="view">
+            <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-5xl mx-auto">
+                <div class="flex justify-between items-center mb-8">
+                    <button onclick="showView('dashboard')" class="text-yellow-600 hover:text-yellow-400 font-bold tracking-widest text-sm uppercase flex items-center gap-2">← Back to Hub</button>
+                    <div class="text-xl font-display text-slate-300">The Artifact Tribunal</div>
+                </div>
+                
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-display text-white mb-4">Who Owns The Past?</h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">The United Nations has gathered to decide the fate of a priceless historical artifact. Get into groups of 3 and take on your roles.</p>
+                </div>
+
+                <!-- Scenario Generator -->
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-yellow-600 p-8 rounded-2xl shadow-2xl mb-12 text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-500/10 blur-3xl rounded-full"></div>
+                    <span class="text-yellow-500 font-bold uppercase tracking-[0.2em] text-xs mb-2 block">Current Dispute</span>
+                    <h3 id="rp-scenario-title" class="text-3xl text-white font-serif font-bold mb-4">The Elgin Marbles</h3>
+                    <p id="rp-scenario-desc" class="text-slate-300 italic max-w-2xl mx-auto mb-6">Currently housed in the British Museum in London. Greece claims they were taken illegally by Lord Elgin and demands their immediate return to Athens.</p>
+                    <button onclick="nextRoleplayScenario()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-6 rounded-lg text-sm border border-slate-500 transition-colors uppercase tracking-widest">Load New Case 🏛️</button>
+                </div>
+
+                <!-- Role Cards -->
+                <div class="grid md:grid-cols-3 gap-6 mb-10">
+                    <!-- Role 1 -->
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-xl relative group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-blue-500"></div>
+                        <h4 class="text-blue-400 font-bold uppercase tracking-widest text-sm mb-2">Role 1</h4>
+                        <h3 class="text-xl font-serif text-white mb-3">The Museum Director</h3>
+                        <p class="text-slate-400 text-sm mb-4">You currently possess the artifact. You argue that your museum is a "Universal Museum" where the whole world can see it safely.</p>
+                        <div class="bg-black/30 p-3 rounded text-xs text-blue-200 italic border-l-2 border-blue-500">
+                            "We must preserve global culture. If we return this, our museum will be empty!"
+                        </div>
+                    </div>
+                    <!-- Role 2 -->
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-xl relative group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-rose-500"></div>
+                        <h4 class="text-rose-400 font-bold uppercase tracking-widest text-sm mb-2">Role 2</h4>
+                        <h3 class="text-xl font-serif text-white mb-3">Minister of Heritage</h3>
+                        <p class="text-slate-400 text-sm mb-4">You represent the artifact's home country. You argue it was looted and your people have a right to their own history.</p>
+                        <div class="bg-black/30 p-3 rounded text-xs text-rose-200 italic border-l-2 border-rose-500">
+                            "You can't have obtained this legally! It is our legacy and you must repatriate it."
+                        </div>
+                    </div>
+                    <!-- Role 3 -->
+                    <div class="bg-white/5 border border-white/10 p-6 rounded-xl relative group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
+                        <h4 class="text-emerald-400 font-bold uppercase tracking-widest text-sm mb-2">Role 3</h4>
+                        <h3 class="text-xl font-serif text-white mb-3">The UN Judge</h3>
+                        <p class="text-slate-400 text-sm mb-4">You listen to both sides, ask difficult questions to test their arguments, and ultimately decide who gets the artifact.</p>
+                        <div class="bg-black/30 p-3 rounded text-xs text-emerald-200 italic border-l-2 border-emerald-500">
+                            "What consequences might there be if I rule in your favor? Prove your justification."
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roleplay Timer -->
+                <div class="bg-black/40 border border-slate-700 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <p class="text-slate-400 text-sm font-bold uppercase tracking-widest">Tribunal Timer</p>
+                        <p class="text-xs text-slate-500">Give students 4 minutes to debate.</p>
+                    </div>
+                    <div class="text-4xl font-mono text-white font-bold" id="rp-timer-display">04:00</div>
+                    <div class="flex gap-3">
+                        <button onclick="startRpTimer(240)" id="rp-start-btn" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2 px-6 rounded uppercase tracking-wider transition border border-emerald-500">Start Debate</button>
+                        <button onclick="resetRpTimer(240)" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-6 rounded uppercase tracking-wider transition border border-slate-500">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW: 8. RUNNING DICTATION -->
         <!-- ========================================== -->
         <div id="view-dictation" class="view">
             <div class="glass gold-border rounded-3xl p-6 md:p-10 relative max-w-5xl mx-auto">
@@ -334,16 +529,13 @@
                     <div class="bg-black/60 border-2 border-yellow-600/50 p-8 md:p-12 rounded-2xl mb-6 shadow-2xl relative min-h-[200px] flex items-center justify-center">
                         <h3 id="dict-quote" class="text-3xl md:text-5xl font-medium text-white leading-relaxed font-serif"></h3>
                     </div>
-                    
-                    <button onclick="nextDictQuote()" class="mt-4 bg-slate-800 hover:bg-slate-700 border border-yellow-500 text-yellow-500 font-display text-lg py-3 px-10 rounded shadow transition-all uppercase tracking-widest">
-                        Project Next Sentence
-                    </button>
+                    <button onclick="nextDictQuote()" class="mt-4 bg-slate-800 hover:bg-slate-700 border border-yellow-500 text-yellow-500 font-display text-lg py-3 px-10 rounded shadow transition-all uppercase tracking-widest">Project Next Sentence</button>
                 </div>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- VIEW: 5. UNIT 5 JEOPARDY! -->
+        <!-- VIEW: 9. UNIT 5 JEOPARDY! -->
         <!-- ========================================== -->
         <div id="view-jeopardy" class="view">
             <div class="glass gold-border rounded-3xl p-6 md:p-8 relative max-w-6xl mx-auto">
@@ -408,7 +600,7 @@
         // UNIT 5 DATA BANKS
         // ==========================================
         
-        // 1. Vocabulary (Museums, Mistakes, Archaeology)
+        // 1. Vocabulary
         const vocabData = [
             { word: "artifact", def: "An object made by a human being, typically of cultural or historical interest." },
             { word: "excavation", def: "The action of digging up an archaeological site." },
@@ -440,7 +632,7 @@
             { grammar: "Can't be", vocab: "Blame", example: "It can't be my blame; I wasn't even there!" }
         ];
 
-        // 3. Running Dictation Sentences (Modals + Unit 5 Context)
+        // 3. Running Dictation Sentences
         const dictationData = [
             "The archaeologists must have been thrilled when they discovered the hidden tomb.",
             "These ancient bronze coins might have been used to trade for silk and spices.",
@@ -451,7 +643,7 @@
             "The original owners could have used this strange object to measure the stars."
         ];
 
-        // 4. Jeopardy Categories (Unit 5 Topics)
+        // 4. Jeopardy Categories
         const jeopardyCategories = [
             {
                 name: "Vocab",
@@ -491,6 +683,71 @@
             }
         ];
 
+        // 5. Restoration Data (Word Forms)
+        const restorationPairsData = [
+            { id: 1, text: "Admire" }, { id: 1, text: "Admiration" },
+            { id: 2, text: "Civilize" }, { id: 2, text: "Civilization" },
+            { id: 3, text: "Dedicate" }, { id: 3, text: "Dedication" },
+            { id: 4, text: "Excavate" }, { id: 4, text: "Excavation" },
+            { id: 5, text: "Inspect" }, { id: 5, text: "Inspection" },
+            { id: 6, text: "Justify" }, { id: 6, text: "Justification" },
+            { id: 7, text: "Preserve" }, { id: 7, text: "Preservation" },
+            { id: 8, text: "Interpret" }, { id: 8, text: "Interpretation" }
+        ];
+
+        // 6. Vault Cracker Data (Grammar Quiz)
+        const vaultQuestions = [
+            { q: "The artifact is perfectly preserved. It _____ been kept in a dry place.", options: ["must have", "can't have", "might be"], ans: 0 },
+            { q: "I'm not sure what this is. It _____ a tool for farming.", options: ["must have", "might be", "can't be"], ans: 1 },
+            { q: "Look at these huge stones! They _____ built this without advanced mathematics.", options: ["must have", "can't have", "might have"], ans: 1 },
+            { q: "The label is missing. It _____ belong to the Roman exhibit, but I'll ask the curator to be sure.", options: ["must", "can't", "could"], ans: 2 },
+            { q: "There are no doors or windows. This _____ been a tomb.", options: ["might be", "must have", "will probably"], ans: 1 }
+        ];
+
+        // 7. Defuse the Vault (Massive Question Bank)
+        const bombQuestions = [
+            { q: "The museum bought it legally. It _____ stolen loot.", a: "can't be", w1: "must be", w2: "might have" },
+            { q: "The bones are 65 million years old. They _____ died from an asteroid.", a: "must have", w1: "might be", w2: "can't have" },
+            { q: "He left his tools at the site. He _____ forgotten them.", a: "must have", w1: "can't forget", w2: "might forgetting" },
+            { q: "If we don't protect the ruins, they face _____.", a: "extinction", w1: "preservation", w2: "civilization" },
+            { q: "To send an object back to its home country is to _____ it.", a: "repatriate", w1: "exhibit", w2: "loot" },
+            { q: "The tomb is perfectly sealed from the inside. Robbers _____ entered it.", a: "can't have", w1: "must have", w2: "might be" },
+            { q: "The stone has three languages on it. It _____ used for translation.", a: "must have been", w1: "can't be", w2: "might have" },
+            { q: "She has the only key. She _____ the one who opened the vault.", a: "must be", w1: "might have", w2: "can't have" },
+            { q: "The painting is missing, but there is no broken glass. It _____ an inside job.", a: "might be", w1: "can't have", w2: "must had" },
+            { q: "They are fighting over who owns the statue. This is a bitter _____.", a: "rivalry", w1: "preservation", w2: "civilization" },
+            { q: "The action of digging up a site is called _____.", a: "excavation", w1: "inspection", w2: "acquisition" },
+            { q: "I don't know why he built this wall. It _____ for defense.", a: "might have been", w1: "must have", w2: "can't be" },
+            { q: "There are no written records. They _____ had a spoken language instead.", a: "must have", w1: "can't have", w2: "might be" },
+            { q: "The King was buried with gold. He _____ very wealthy.", a: "must have been", w1: "can't be", w2: "might have" },
+            { q: "This pot is broken in half. It _____ dropped during the earthquake.", a: "might have been", w1: "must have", w2: "can't have" },
+            { q: "To maintain an object in its original state is _____.", a: "preservation", w1: "interpretation", w2: "justification" },
+            { q: "Objects violently taken during war are considered _____.", a: "loot", w1: "heritage", w2: "artifacts" },
+            { q: "I am not 100% sure, but this ancient coin _____ Roman.", a: "might be", w1: "must be", w2: "can't have" },
+            { q: "The scientist refuses to admit his mistake. He is getting _____.", a: "defensive", w1: "transparent", w2: "obsessed" },
+            { q: "The statue is made of plastic! It _____ an authentic Egyptian artifact.", a: "can't be", w1: "must have", w2: "might be" }
+        ];
+
+        // 8. Artifact Tribunal Scenarios
+        const roleplayScenarios = [
+            {
+                title: "The Elgin Marbles",
+                desc: "Currently housed in the British Museum in London. Greece claims they were taken illegally by Lord Elgin and demands their immediate return to Athens."
+            },
+            {
+                title: "The Nefertiti Bust",
+                desc: "Housed in the Neues Museum in Berlin. Egypt claims it was taken out of the country under false pretenses in 1913 and wants it back."
+            },
+            {
+                title: "The Moai Statue (Hoa Hakananai'a)",
+                desc: "Taken from Easter Island in 1868 by a British ship. The Rapa Nui people view it as a living ancestor and have officially requested its return."
+            },
+            {
+                title: "The Martian Artifact (Fictional)",
+                desc: "A glowing orb found on Mars by an American rover. Now, the Global Space Council argues it belongs to ALL of Earth, not just the USA."
+            }
+        ];
+
         // ==========================================
         // GLOBAL STATE & UTILS
         // ==========================================
@@ -511,7 +768,7 @@
         function showView(viewId) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('view-' + viewId).classList.add('active');
-            clearInterval(globalTimerInterval); // Clear any running timers
+            clearInterval(globalTimerInterval); 
         }
 
         function startGame(type) {
@@ -522,6 +779,10 @@
             if (type === 'sentence') initSentenceGame();
             if (type === 'dictation') initDictationGame();
             if (type === 'jeopardy') initJeopardy();
+            if (type === 'restoration') initRestoration();
+            if (type === 'vaultcracker') initVaultCracker();
+            if (type === 'defuse') initDefuse();
+            if (type === 'roleplay') initRoleplay();
         }
 
         function endGame(message) {
@@ -532,7 +793,7 @@
         }
 
         // ==========================================
-        // GAME 1: RELIC RUSH (Speed Run)
+        // GAME 1: RELIC RUSH
         // ==========================================
         let srTimeLeft = 60, srCurrentWord = null, srDeck = [];
         function initSpeedRun() {
@@ -588,7 +849,6 @@
         // ==========================================
         let scWords = [], scCurrentIndex = 0, scTargetWord = '', scGuessedLetters = new Set(), scLives = 6;
         const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
-        
         function initHangman() {
             score = 0; scCurrentIndex = 0;
             const uniqueSet = []; const seen = new Set();
@@ -607,15 +867,8 @@
         }
         function renderHangmanUI() {
             document.getElementById('sc-score').textContent = `Score: ${score}`;
-            
-            // Lives Display (Tools)
-            const livesDiv = document.getElementById('sc-lives-display');
-            livesDiv.innerHTML = '';
-            for(let i=0; i<6; i++) {
-                livesDiv.innerHTML += `<span class="text-2xl ${i < scLives ? '' : 'opacity-20 grayscale'}">⛏️</span>`;
-            }
-
-            // Render Slots
+            const livesDiv = document.getElementById('sc-lives-display'); livesDiv.innerHTML = '';
+            for(let i=0; i<6; i++) { livesDiv.innerHTML += `<span class="text-2xl ${i < scLives ? '' : 'opacity-20 grayscale'}">⛏️</span>`; }
             const slotsContainer = document.getElementById('sc-target-slots'); slotsContainer.innerHTML = '';
             let allRevealed = true;
             for (let char of scTargetWord) {
@@ -625,8 +878,6 @@
                 else { slot.className = "letter-tile empty"; slot.textContent = ''; allRevealed = false; }
                 slotsContainer.appendChild(slot);
             }
-            
-            // Render Keyboard
             const poolContainer = document.getElementById('sc-letters-pool'); poolContainer.innerHTML = '';
             ALPHABET.forEach(l => {
                 const btn = document.createElement('button');
@@ -635,19 +886,13 @@
                 btn.textContent = l; btn.disabled = isGuessed || scLives<=0 || allRevealed;
                 if(!btn.disabled) btn.onclick = () => { 
                     scGuessedLetters.add(l); 
-                    if(!scTargetWord.includes(l)){ 
-                        scLives--; score=Math.max(0,score-5); 
-                        document.getElementById('sc-play-area').classList.add('animate-shake'); 
-                        setTimeout(()=>document.getElementById('sc-play-area').classList.remove('animate-shake'),400); 
-                    } else { score+=10; } 
+                    if(!scTargetWord.includes(l)){ scLives--; score=Math.max(0,score-5); document.getElementById('sc-play-area').classList.add('animate-shake'); setTimeout(()=>document.getElementById('sc-play-area').classList.remove('animate-shake'),400); } else { score+=10; } 
                     renderHangmanUI(); 
                 };
                 poolContainer.appendChild(btn);
             });
-            
             if (allRevealed) {
-                score += 50; 
-                Array.from(slotsContainer.children).forEach(s => { if(s.classList.contains('filled')) { s.style.background="linear-gradient(to bottom right, #047857, #15803d)"; s.style.borderColor="#6ee7b7"; s.style.color="#fff"; }});
+                score += 50; Array.from(slotsContainer.children).forEach(s => { if(s.classList.contains('filled')) { s.style.background="linear-gradient(to bottom right, #047857, #15803d)"; s.style.borderColor="#6ee7b7"; s.style.color="#fff"; }});
                 setTimeout(()=>{scCurrentIndex++; loadHangmanLevel();}, 1200);
             } else if (scLives <= 0) {
                 slotsContainer.innerHTML = '';
@@ -667,7 +912,198 @@
         function scramblerReveal() { scTargetWord.split('').forEach(c => scGuessedLetters.add(c)); score = Math.max(0, score - 25); renderHangmanUI(); }
 
         // ==========================================
-        // GAME 3: SPECULATION CLASH
+        // GAME 3: THE RESTORATION (Memory Match)
+        // ==========================================
+        let resFlipped = [], resMatches = 0;
+        function initRestoration() {
+            resMatches = 0; resFlipped = []; showView('restoration');
+            document.getElementById('res-score').textContent = `Matches: 0 / 8`;
+            const grid = document.getElementById('res-grid'); grid.innerHTML = '';
+            shuffleArray([...restorationPairsData]).forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "perspective-1000 w-full h-24 md:h-32 cursor-pointer";
+                card.innerHTML = `
+                    <div class="relative w-full h-full transform-style-3d transition-transform duration-500" id="res-card-inner-${index}" data-id="${item.id}">
+                        <div class="absolute w-full h-full backface-hidden bg-gradient-to-br from-slate-700 to-slate-900 rounded-xl border-2 border-yellow-600/50 shadow-lg flex items-center justify-center text-4xl">🏺</div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-stone-100 rounded-xl border-2 border-yellow-600 shadow-lg flex items-center justify-center p-2 text-center">
+                            <span class="text-slate-900 font-bold font-serif ${item.text.length > 10 ? 'text-sm md:text-base' : 'text-lg md:text-xl'} uppercase tracking-wide">${item.text}</span>
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => handleResClick(index);
+                grid.appendChild(card);
+            });
+        }
+        function handleResClick(index) {
+            const inner = document.getElementById(`res-card-inner-${index}`);
+            if (resFlipped.length >= 2 || inner.classList.contains('rotate-y-180') || inner.classList.contains('matched')) return;
+            
+            inner.classList.add('rotate-y-180'); resFlipped.push({ idx: index, id: inner.dataset.id, el: inner });
+            
+            if (resFlipped.length === 2) {
+                if (resFlipped[0].id === resFlipped[1].id) {
+                    resMatches++; document.getElementById('res-score').textContent = `Matches: ${resMatches} / 8`;
+                    resFlipped.forEach(f => {
+                        f.el.classList.add('matched');
+                        f.el.children[1].classList.remove('bg-stone-100', 'border-yellow-600');
+                        f.el.children[1].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                    });
+                    resFlipped = [];
+                    if (resMatches === 8) setTimeout(() => { score=100; endGame("Artifacts Restored!"); }, 1000);
+                } else {
+                    setTimeout(() => { resFlipped.forEach(f => f.el.classList.remove('rotate-y-180')); resFlipped = []; }, 1200);
+                }
+            }
+        }
+
+        // ==========================================
+        // GAME 4: VAULT CRACKER (Grammar)
+        // ==========================================
+        let vcStage = 0, vcTimeLeft = 15, currentVcQ = null, vcDeck = [];
+        function initVaultCracker() {
+            vcStage = 0; vcDeck = shuffleArray([...vaultQuestions]); showView('vaultcracker'); nextVcStage();
+        }
+        function nextVcStage() {
+            if (vcStage >= vaultQuestions.length) { clearInterval(globalTimerInterval); score += 100; endGame("Vault Cracked! You are a master of speculation."); return; }
+            vcStage++;
+            document.getElementById('vc-stage').textContent = `Vault ${vcStage} of ${vaultQuestions.length}`;
+            currentVcQ = vcDeck.pop();
+            
+            const qArea = document.getElementById('vc-question');
+            qArea.classList.remove('animate-pop-in'); void qArea.offsetWidth; qArea.classList.add('animate-pop-in');
+            qArea.textContent = currentVcQ.q;
+            
+            const container = document.getElementById('vc-options'); container.innerHTML = '';
+            currentVcQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "bg-slate-700 hover:bg-slate-600 text-yellow-500 font-bold py-3 px-6 rounded-lg w-full transition shadow-md font-display uppercase tracking-widest border border-slate-500";
+                btn.textContent = opt;
+                btn.onclick = () => checkVcAnswer(idx);
+                container.appendChild(btn);
+            });
+
+            vcTimeLeft = 15;
+            document.getElementById('vc-timer').textContent = vcTimeLeft;
+            document.getElementById('vc-timer').classList.remove('text-red-500'); document.getElementById('vc-timer').classList.add('text-yellow-400');
+            
+            clearInterval(globalTimerInterval);
+            globalTimerInterval = setInterval(() => {
+                vcTimeLeft--;
+                document.getElementById('vc-timer').textContent = vcTimeLeft;
+                if(vcTimeLeft <= 5) { document.getElementById('vc-timer').classList.add('text-red-500'); document.getElementById('vc-timer').classList.remove('text-yellow-400'); }
+                if (vcTimeLeft <= 0) { clearInterval(globalTimerInterval); endGame("Vault Locked! You ran out of time."); }
+            }, 1000);
+        }
+        function checkVcAnswer(selectedIndex) {
+            clearInterval(globalTimerInterval);
+            const container = document.getElementById('vc-options');
+            Array.from(container.children).forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === currentVcQ.ans) {
+                    btn.classList.replace('bg-slate-700', 'bg-emerald-600');
+                    btn.classList.replace('text-yellow-500', 'text-white');
+                } else if (i === selectedIndex && selectedIndex !== currentVcQ.ans) {
+                    btn.classList.replace('bg-slate-700', 'bg-red-600');
+                    btn.classList.replace('text-yellow-500', 'text-white');
+                    btn.classList.add('animate-shake');
+                }
+            });
+
+            if (selectedIndex === currentVcQ.ans) {
+                score += (vcTimeLeft * 2);
+                setTimeout(nextVcStage, 1000);
+            } else {
+                document.getElementById('vc-container').classList.add('animate-shake');
+                setTimeout(() => endGame("Vault Locked! Incorrect grammar detected."), 1500);
+            }
+        }
+
+        // ==========================================
+        // GAME 5: DEFUSE THE VAULT (New Bomb Game)
+        // ==========================================
+        let bombStage = 0, bombTimeLeft = 60, currentBombQ = null, bDeck = [];
+        function initDefuse() {
+            bombStage = 0; bombTimeLeft = 60; 
+            // Create a fresh, shuffled deck from the large 20-question bank
+            bDeck = shuffleArray([...bombQuestions]); 
+            showView('defuse'); 
+            nextBombStage();
+            
+            clearInterval(globalTimerInterval);
+            globalTimerInterval = setInterval(() => {
+                bombTimeLeft -= 0.1;
+                document.getElementById('bomb-timer').textContent = Math.max(0, bombTimeLeft).toFixed(1);
+                if (bombTimeLeft <= 0) { 
+                    clearInterval(globalTimerInterval); 
+                    endGame("BOOM! The artifact was destroyed."); 
+                }
+            }, 100);
+        }
+
+        function nextBombStage() {
+            bombStage++;
+            if (bombStage > 5) { 
+                clearInterval(globalTimerInterval); 
+                score += Math.floor(bombTimeLeft * 10); 
+                endGame("Vault Defused! You saved the artifact."); 
+                return; 
+            }
+            
+            document.getElementById('bomb-stage').textContent = `Trap ${bombStage} of 5`;
+            
+            // Pop from the randomized deck
+            currentBombQ = bDeck.pop();
+            
+            const qArea = document.getElementById('bomb-question');
+            qArea.classList.remove('animate-pop-in'); 
+            void qArea.offsetWidth; 
+            qArea.classList.add('animate-pop-in');
+            qArea.innerHTML = currentBombQ.q.replace('_____', '<span class="text-yellow-500 font-bold">_____</span>');
+            
+            // Create wires (1 correct, 2 wrong)
+            const wires = shuffleArray([
+                {w: currentBombQ.a, c: true}, 
+                {w: currentBombQ.w1, c: false}, 
+                {w: currentBombQ.w2, c: false}
+            ]);
+            
+            // Randomize wire colors
+            const colors = shuffleArray([
+                "bg-red-600 hover:bg-red-500 border-red-800", 
+                "bg-blue-600 hover:bg-blue-500 border-blue-800", 
+                "bg-emerald-600 hover:bg-emerald-500 border-emerald-800"
+            ]);
+            
+            const container = document.getElementById('bomb-wires'); 
+            container.innerHTML = '';
+            
+            wires.forEach((wire, i) => {
+                const btn = document.createElement('button');
+                btn.className = `${colors[i]} text-white font-bold py-3 rounded-lg w-full transition border-b-4 active:border-b-0 active:translate-y-1 uppercase tracking-widest`;
+                btn.textContent = wire.w;
+                btn.onclick = () => {
+                    if(wire.c) { 
+                        nextBombStage(); 
+                    } else { 
+                        bombTimeLeft -= 10; 
+                        document.getElementById('bomb-container').classList.add('animate-shake'); 
+                        document.getElementById('bomb-timer').classList.add('text-yellow-400');
+                        setTimeout(() => { 
+                            document.getElementById('bomb-container').classList.remove('animate-shake'); 
+                            document.getElementById('bomb-timer').classList.remove('text-yellow-400'); 
+                        }, 500);
+                        if(bombTimeLeft <= 0) { 
+                            clearInterval(globalTimerInterval); 
+                            endGame("BOOM! Wrong wire cut."); 
+                        }
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // GAME 6: SPECULATION CLASH
         // ==========================================
         let team1Score = 0, team2Score = 0, snTimeLeft = 60, snInitial = 60, snIsRunning = false;
         function initSentenceGame() { team1Score=0; team2Score=0; updateScoreboard(); resetSnTimer(); showView('sentence'); nextSentenceWords(); }
@@ -676,8 +1112,6 @@
         function nextSentenceWords() {
             const group = sentenceGroups[Math.floor(Math.random()*sentenceGroups.length)];
             const container = document.getElementById('sn-words-container'); container.innerHTML = '';
-            
-            // Render Grammar Target
             container.innerHTML += `
                 <div class="bg-gradient-to-br from-indigo-700 to-indigo-900 border border-indigo-400 text-white px-6 py-4 rounded-xl shadow-xl transform transition hover:scale-105 cursor-default text-center min-w-[200px]">
                     <span class="text-[10px] uppercase tracking-widest text-indigo-300 block mb-1">Grammar Target</span>
@@ -703,7 +1137,88 @@
         function resetSnTimer() { snIsRunning=false; clearInterval(globalTimerInterval); snTimeLeft=snInitial; const d=document.getElementById('sn-timer-display'); d.classList.remove('animate-shake','text-red-500'); d.classList.add('text-white'); updateSnTimerDisplay(); }
 
         // ==========================================
-        // GAME 4: RUNNING DICTATION
+        // GAME 7: THE ARTIFACT TRIBUNAL (Roleplay)
+        // ==========================================
+        let rpTimerInterval;
+        let rpTimeLeft = 240; // 4 minutes
+
+        function initRoleplay() {
+            showView('roleplay');
+            nextRoleplayScenario();
+            resetRpTimer(240);
+        }
+
+        function nextRoleplayScenario() {
+            const scenario = roleplayScenarios[Math.floor(Math.random() * roleplayScenarios.length)];
+            const titleEl = document.getElementById('rp-scenario-title');
+            const descEl = document.getElementById('rp-scenario-desc');
+            
+            titleEl.parentElement.classList.remove('animate-pop-in');
+            void titleEl.parentElement.offsetWidth;
+            titleEl.parentElement.classList.add('animate-pop-in');
+            
+            titleEl.textContent = scenario.title;
+            descEl.textContent = scenario.desc;
+        }
+
+        function updateRpTimerDisplay() {
+            const display = document.getElementById('rp-timer-display');
+            const mins = Math.floor(rpTimeLeft / 60).toString().padStart(2, '0');
+            const secs = (rpTimeLeft % 60).toString().padStart(2, '0');
+            display.textContent = `${mins}:${secs}`;
+            
+            if (rpTimeLeft <= 30 && rpTimeLeft > 0) {
+                display.classList.add('text-red-500');
+                display.classList.remove('text-white');
+            } else {
+                display.classList.remove('text-red-500');
+                display.classList.add('text-white');
+            }
+        }
+
+        function startRpTimer(duration) {
+            const btn = document.getElementById('rp-start-btn');
+            if (btn.textContent === 'Start Debate') {
+                btn.textContent = 'Pause';
+                btn.classList.replace('bg-emerald-700', 'bg-amber-700');
+                btn.classList.replace('hover:bg-emerald-600', 'hover:bg-amber-600');
+                btn.classList.replace('border-emerald-500', 'border-amber-500');
+                
+                rpTimerInterval = setInterval(() => {
+                    rpTimeLeft--;
+                    updateRpTimerDisplay();
+                    if (rpTimeLeft <= 0) {
+                        clearInterval(rpTimerInterval);
+                        document.getElementById('rp-timer-display').textContent = "TIME UP";
+                        document.getElementById('rp-timer-display').classList.add('animate-shake');
+                        btn.textContent = 'Start Debate';
+                    }
+                }, 1000);
+            } else {
+                // Pause
+                clearInterval(rpTimerInterval);
+                btn.textContent = 'Start Debate';
+                btn.classList.replace('bg-amber-700', 'bg-emerald-700');
+                btn.classList.replace('hover:bg-amber-600', 'hover:bg-emerald-600');
+                btn.classList.replace('border-amber-500', 'border-emerald-500');
+            }
+        }
+
+        function resetRpTimer(duration) {
+            clearInterval(rpTimerInterval);
+            rpTimeLeft = duration;
+            const btn = document.getElementById('rp-start-btn');
+            btn.textContent = 'Start Debate';
+            btn.classList.replace('bg-amber-700', 'bg-emerald-700');
+            btn.classList.replace('hover:bg-amber-600', 'hover:bg-emerald-600');
+            btn.classList.replace('border-amber-500', 'border-emerald-500');
+            document.getElementById('rp-timer-display').classList.remove('animate-shake', 'text-red-500');
+            document.getElementById('rp-timer-display').classList.add('text-white');
+            updateRpTimerDisplay();
+        }
+
+        // ==========================================
+        // GAME 8: RUNNING DICTATION
         // ==========================================
         let dictTeam1Score = 0, dictTeam2Score = 0, dictDeck = [];
         function initDictationGame() { dictTeam1Score=0; dictTeam2Score=0; updateDictScoreboard(); dictDeck = shuffleArray([...dictationData]); showView('dictation'); nextDictQuote(); }
@@ -717,18 +1232,16 @@
         }
 
         // ==========================================
-        // GAME 5: UNIT 5 JEOPARDY!
+        // GAME 9: UNIT 5 JEOPARDY!
         // ==========================================
         let jeopScoreA = 0, jeopScoreB = 0, currentJeopValue = 0, currentJeopCell = null;
         function initJeopardy() {
             jeopScoreA = 0; jeopScoreB = 0; document.getElementById('jeop-score-a').textContent = 0; document.getElementById('jeop-score-b').textContent = 0;
             const board = document.getElementById('jeopardy-board'); board.innerHTML = '';
             
-            // Headers
             jeopardyCategories.forEach(cat => {
                 board.innerHTML += `<div class="bg-slate-800 text-yellow-500 font-display text-lg text-center py-4 px-2 uppercase shadow-inner border-b-4 border-slate-900 leading-tight flex items-center justify-center h-20 tracking-wider">${cat.name}</div>`;
             });
-            // 4 Rows
             for(let row=0; row<4; row++) {
                 jeopardyCategories.forEach((cat) => {
                     const val = (row+1)*100;
@@ -742,7 +1255,7 @@
             showView('jeopardy');
         }
         function openJeopardyQ(catName, qObj, val, cellElement) {
-            if(cellElement.classList.contains('opacity-0')) return; // Already answered
+            if(cellElement.classList.contains('opacity-0')) return;
             currentJeopValue = val; currentJeopCell = cellElement;
             document.getElementById('jeop-cat-val').textContent = `${catName} for ${val}`;
             document.getElementById('jeop-q-text').textContent = qObj.q;
@@ -757,7 +1270,6 @@
             currentJeopCell.classList.add('opacity-0', 'cursor-default'); currentJeopCell.classList.remove('hover:bg-slate-600', 'active:translate-y-1');
             document.getElementById('jeop-modal').classList.add('hidden');
             
-            // Check win condition
             const allCells = document.getElementById('jeopardy-board').children;
             let finished = true;
             for(let i=4; i<allCells.length; i++) { if(!allCells[i].classList.contains('opacity-0')) finished = false; }
